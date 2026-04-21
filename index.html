@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>keenwiix · UX/UI Design</title>
+  <!-- Шрифты: Inter + каллиграфический Alex Brush -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Inter:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #050506;
+      color: #f0e6e8;
+      line-height: 1.5;
+      transition: background-color 0.4s ease, color 0.3s ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    body.light-theme {
+      background-color: #fcf9fa;
+      color: #1a0d12;
+    }
+
+    a, button, .card, .nav-link, .theme-toggle, .btn {
+      transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px;
+      width: 100%;
+    }
+
+    /* ---------- АНИМАЦИИ ---------- */
+    @keyframes slideDown {
+      0% { transform: translateY(-100%); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .header {
+      animation: slideDown 0.8s ease forwards;
+    }
+
+    .section-animate {
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.8s cubic-bezier(0.2, 0.9, 0.1, 1), transform 0.8s cubic-bezier(0.2, 0.9, 0.1, 1);
+    }
+
+    .section-animate.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ---------- ХЭДЕР ---------- */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(180, 25, 50, 0.3);
+      margin-bottom: 20px;
+    }
+
+    body.light-theme .header {
+      border-bottom: 1px solid rgba(180, 25, 50, 0.2);
+    }
+
+    .logo {
+      font-family: 'Alex Brush', cursive;
+      font-weight: 400;
+      font-size: 2.8rem;
+      background: linear-gradient(135deg, #b01c3a, #7a1329);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1;
+      transform: rotate(-2deg);
+    }
+
+    body.light-theme .logo {
+      background: linear-gradient(135deg, #9e1e3c, #5e0e20);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .nav {
+      display: flex;
+      gap: 2.2rem;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      font-weight: 400;
+      color: #bba7ac;
+      font-size: 1rem;
+      position: relative;
+      padding: 6px 0;
+    }
+
+    body.light-theme .nav-link {
+      color: #4a1a26;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #b01c3a;
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover {
+      color: #f0d0d8;
+    }
+
+    body.light-theme .nav-link:hover {
+      color: #1a0d12;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .theme-toggle {
+      background: rgba(180, 25, 50, 0.12);
+      border: 1px solid rgba(180, 25, 50, 0.3);
+      color: #e0c0c8;
+      width: 48px;
+      height: 48px;
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      font-size: 1.4rem;
+    }
+
+    body.light-theme .theme-toggle {
+      background: rgba(160, 42, 74, 0.05);
+      border: 1px solid rgba(160, 42, 74, 0.2);
+      color: #3b1322;
+    }
+
+    .theme-toggle:hover {
+      background: #b01c3a;
+      color: #050506;
+      border-color: #b01c3a;
+      transform: scale(0.96);
+    }
+
+    body.light-theme .theme-toggle:hover {
+      background: #7a1329;
+      color: white;
+      border-color: #7a1329;
+    }
+
+    /* ---------- ГЕРОЙ ---------- */
+    .hero {
+      margin: 60px 0 80px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-content {
+      text-align: left;
+    }
+
+    .hero-greeting {
+      font-size: 1.2rem;
+      color: #b01c3a;
+      margin-bottom: 8px;
+      font-weight: 300;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .hero-name {
+      font-family: 'Alex Brush', cursive;
+      font-weight: 400;
+      font-size: 6rem;
+      background: linear-gradient(145deg, #f0d0d8, #b01c3a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      transform: rotate(-1deg);
+    }
+
+    body.light-theme .hero-name {
+      background: linear-gradient(145deg, #7a1329, #b01c3a);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.8rem;
+      font-weight: 300;
+      color: #d9b6c0;
+      margin-bottom: 24px;
+    }
+
+    body.light-theme .hero-sub {
+      color: #5c2333;
+    }
+
+    .hero-desc {
+      color: #b0a0a8;
+      font-size: 1.1rem;
+    }
+
+    /* МЯГКИЙ ПРЯМОУГОЛЬНИК ДЛЯ ФОТО В HERO (как в about) */
+    .hero-img {
+      width: 100%;
+      aspect-ratio: 1/1;
+      border-radius: 32px;
+      overflow: hidden;
+      border: 1px solid rgba(180, 25, 50, 0.35);
+      box-shadow: 0 20px 30px -10px rgba(0,0,0,0.5);
+    }
+
+    .hero-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ---------- СЕКЦИИ ---------- */
+    section {
+      margin: 100px 0;
+    }
+
+    h2 {
+      font-size: 2.8rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      margin-bottom: 48px;
+      color: #e0c0c8;
+      border-left: 6px solid #b01c3a;
+      padding-left: 24px;
+    }
+
+    body.light-theme h2 {
+      color: #3b1322;
+    }
+
+    /* about — скруглённое фото слева, текст справа */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .about-photo {
+      width: 100%;
+      aspect-ratio: 1/1;
+      border-radius: 32px;
+      overflow: hidden;
+      border: 1px solid rgba(180, 25, 50, 0.35);
+      box-shadow: 0 20px 30px -10px rgba(0,0,0,0.5);
+    }
+
+    .about-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .about-text p {
+      font-size: 1.2rem;
+      color: #d0b6c0;
+      margin-bottom: 24px;
+      font-weight: 300;
+    }
+
+    body.light-theme .about-text p {
+      color: #3b1a26;
+    }
+
+    .contact-info {
+      display: flex;
+      gap: 32px;
+      margin-top: 24px;
+    }
+
+    .info-item i {
+      color: #b01c3a;
+      margin-right: 8px;
+    }
+
+    /* services */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px;
+    }
+
+    .service-card {
+      background: rgba(176, 28, 58, 0.05);
+      border: 1px solid rgba(176, 28, 58, 0.25);
+      border-radius: 32px;
+      padding: 32px;
+      backdrop-filter: blur(4px);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .service-card:hover {
+      transform: translateY(-8px);
+      border-color: #b01c3a;
+    }
+
+    .service-icon {
+      font-size: 2.5rem;
+      color: #b01c3a;
+      margin-bottom: 20px;
+    }
+
+    .service-title {
+      font-size: 1.8rem;
+      font-weight: 400;
+      margin-bottom: 16px;
+      color: #f0d0d8;
+    }
+
+    .service-desc {
+      color: #b0a0a8;
+      margin-bottom: 20px;
+    }
+
+    .tech-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tech-tag {
+      background: #b01c3a20;
+      padding: 6px 16px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      color: #d9b6c0;
+    }
+
+    /* skills — плашки с блюром */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 24px;
+    }
+
+    .skill-plate {
+      background: rgba(176, 28, 58, 0.05);
+      border: 1px solid rgba(176, 28, 58, 0.2);
+      border-radius: 28px;
+      padding: 28px 16px;
+      text-align: center;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.3s ease, transform 0.2s, border-color 0.2s;
+      cursor: default;
+    }
+
+    .skill-plate i {
+      font-size: 3.5rem;
+      color: #b01c3a;
+      margin-bottom: 16px;
+    }
+
+    .skill-plate span {
+      display: block;
+      font-size: 1.2rem;
+      font-weight: 400;
+      color: #e0c0c8;
+    }
+
+    .skills-grid:hover .skill-plate {
+      opacity: 0.5;
+    }
+
+    .skills-grid .skill-plate:hover {
+      opacity: 1;
+      transform: translateY(-6px);
+      border-color: #b01c3a;
+    }
+
+    /* contact */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+    }
+
+    .contact-desc {
+      font-size: 1.2rem;
+      margin-bottom: 32px;
+    }
+
+    .contact-methods {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .contact-method {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .contact-method i {
+      width: 32px;
+      color: #b01c3a;
+    }
+
+    .contact-form input, .contact-form textarea {
+      width: 100%;
+      padding: 16px;
+      background: rgba(176, 28, 58, 0.05);
+      border: 1px solid #b01c3a40;
+      border-radius: 20px;
+      color: inherit;
+      margin-bottom: 16px;
+      font-family: inherit;
+    }
+
+    .contact-form button {
+      background: transparent;
+      border: 1.5px solid #b01c3a;
+      color: #f0d0d8;
+      padding: 14px 32px;
+      border-radius: 40px;
+      font-weight: 500;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .contact-form button:hover {
+      background: #b01c3a;
+      color: #050506;
+    }
+
+    body.light-theme .contact-form button:hover {
+      background: #7a1329;
+      color: white;
+    }
+
+    /* футер */
+    .footer {
+      margin-top: 100px;
+      padding: 32px 0;
+      text-align: center;
+      border-top: 1px solid #b01c3a20;
+      color: #b0a0a8;
+      font-weight: 300;
+    }
+
+    /* адаптив */
+    @media (max-width: 800px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-name { font-size: 4.5rem; }
+      .about-grid { grid-template-columns: 1fr; }
+      .services-grid, .contact-grid { grid-template-columns: 1fr; }
+      .nav { gap: 1.2rem; }
+    }
+
+    @media (max-width: 500px) {
+      .header { flex-wrap: wrap; }
+      .nav { order: 3; width: 100%; justify-content: space-between; margin-top: 16px; }
+      .logo { font-size: 2.2rem; }
+    }
+
+    /* 🌞 ЯРКАЯ СВЕТЛАЯ ТЕМА — ВСЁ ЧЁТКО И КОНТРАСТНО */
+    body.light-theme {
+      --accent-bright: #c01030;   /* ярко-алый */
+      --accent-deep: #8b0e24;
+    }
+
+    body.light-theme .logo,
+    body.light-theme .hero-name,
+    body.light-theme .service-icon,
+    body.light-theme .skill-plate i,
+    body.light-theme .contact-method i,
+    body.light-theme .info-item i {
+      color: var(--accent-bright) !important;
+      background: none !important;
+      -webkit-background-clip: unset !important;
+      background-clip: unset !important;
+    }
+
+    body.light-theme .hero-name {
+      background: linear-gradient(145deg, var(--accent-deep), var(--accent-bright)) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      color: transparent !important;
+    }
+
+    body.light-theme .logo {
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent-deep)) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      color: transparent !important;
+    }
+
+    body.light-theme .theme-toggle:hover {
+      background: var(--accent-bright) !important;
+      border-color: var(--accent-bright) !important;
+      color: white !important;
+    }
+
+    body.light-theme .service-card,
+    body.light-theme .skill-plate {
+      background: rgba(192, 16, 48, 0.08) !important;
+      border-color: rgba(192, 16, 48, 0.35) !important;
+    }
+
+    /* 👇 ЗАГОЛОВКИ УСЛУГ И НАЗВАНИЯ НАВЫКОВ — ТЁМНЫЕ И ЧЁТКИЕ */
+    body.light-theme .service-title,
+    body.light-theme .skill-plate span {
+      color: #2c0a14 !important;
+      font-weight: 600 !important;
+    }
+
+    body.light-theme .service-desc,
+    body.light-theme .hero-desc,
+    body.light-theme .about-text p,
+    body.light-theme .contact-desc {
+      color: #2c0a14 !important;
+    }
+
+    body.light-theme .tech-tag {
+      background: rgba(192, 16, 48, 0.15) !important;
+      color: #2c0a14 !important;
+      font-weight: 500;
+    }
+
+    body.light-theme h2 {
+      border-left-color: var(--accent-bright) !important;
+      color: #1a0d12 !important;
+    }
+
+    body.light-theme .nav-link:hover {
+      color: var(--accent-bright) !important;
+    }
+
+    body.light-theme .contact-form input,
+    body.light-theme .contact-form textarea {
+      background: rgba(192, 16, 48, 0.05) !important;
+      border-color: rgba(192, 16, 48, 0.4) !important;
+    }
+
+    body.light-theme .contact-form button {
+      border-color: var(--accent-bright) !important;
+      color: #1a0d12 !important;
+    }
+
+    body.light-theme .contact-form button:hover {
+      background: var(--accent-bright) !important;
+      color: white !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="logo">keenwiix</div>
+      <nav class="nav">
+        <a href="#home" class="nav-link">Главная</a>
+        <a href="#about" class="nav-link">Обо мне</a>
+        <a href="#services" class="nav-link">Услуги</a>
+        <a href="#skills" class="nav-link">Навыки</a>
+        <a href="#contact" class="nav-link">Контакты</a>
+      </nav>
+      <div class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
+        <i class="fas fa-moon"></i>
+      </div>
+    </header>
+
+    <!-- Главный экран -->
+    <section id="home" class="hero section-animate">
+      <div class="hero-content">
+        <div class="hero-greeting">Welcome</div>
+        <div class="hero-name">keenwiix</div>
+        <div class="hero-sub">UX/UI-Design</div>
+        <p class="hero-desc">Создаю современные веб-интерфейсы. Специализируюсь на дизайне и фронтенд-разработке.</p>
+      </div>
+      <div class="hero-img">
+        <img src="1.jpeg" alt="Keenwiix" id="heroImg">
+      </div>
+    </section>
+
+    <!-- Обо мне -->
+    <section id="about" class="section-animate">
+      <h2>Обо мне</h2>
+      <div class="about-grid">
+        <div class="about-photo">
+          <img src="2.jpeg" alt="About keenwiix" id="aboutImg">
+        </div>
+        <div class="about-text">
+          <p>Привет! Меня зовут Александра. Я веб-разработчик и UX/UI-дизайнер, увлекаюсь созданием современных и удобных цифровых решений. Для меня важно, чтобы продукт был не только красивым, но и понятным для пользователя.</p>
+          <p>Люблю превращать идеи в стильные и функциональные сайты, продумывая каждую деталь. Постоянно развиваюсь, изучаю новое и стремлюсь создавать проекты, которые действительно работают. </p>
+          <div class="contact-info">
+            <div class="info-item"><i class="fas fa-map-pin"></i> Омск, РФ</div>
+            <div class="info-item"><i class="fas fa-phone-alt"></i> +7 (913) 666-10-30</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Услуги -->
+    <section id="services" class="section-animate">
+      <h2>Мои услуги</h2>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon"><i class="fas fa-code"></i></div>
+          <div class="service-title">Веб-разработка</div>
+          <div class="service-desc">Создание высокопроизводительных, адаптивных и SEO-дружественных сайтов.</div>
+          <div class="tech-tags">
+            <span class="tech-tag">HTML5</span>
+            <span class="tech-tag">CSS3</span>
+            <span class="tech-tag">JavaScript</span>
+          </div>
+        </div>
+        <div class="service-card">
+          <div class="service-icon"><i class="fas fa-pen-ruler"></i></div>
+          <div class="service-title">UX/UI Дизайн</div>
+          <div class="service-desc">Интуитивные и визуально привлекательные интерфейсы для веб и мобильных приложений.</div>
+          <div class="tech-tags">
+            <span class="tech-tag">Figma</span>
+            <span class="tech-tag">Canva</span>
+            <span class="tech-tag">Photoshop</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Навыки -->
+    <section id="skills" class="section-animate">
+      <h2>Навыки</h2>
+      <div class="skills-grid">
+        <div class="skill-plate"><i class="fab fa-html5"></i><span>HTML5</span></div>
+        <div class="skill-plate"><i class="fab fa-css3-alt"></i><span>CSS3</span></div>
+        <div class="skill-plate"><i class="fab fa-js"></i><span>JavaScript</span></div>
+        <div class="skill-plate"><i class="fab fa-figma"></i><span>Figma</span></div>
+        <div class="skill-plate"><i class="fab fa-python"></i><span>Python</span></div>
+      </div>
+    </section>
+
+    <!-- Контакты -->
+    <section id="contact" class="section-animate">
+      <h2>Связаться</h2>
+      <div class="contact-grid">
+        <div>
+          <div class="contact-desc">Буду рада вашему сообщению! Если есть вопросы, идеи или предложения — смело выходите на связь.</div>
+          <div class="contact-methods">
+            <div class="contact-method"><i class="fab fa-telegram-plane"></i> @keenwiix</div>
+            <div class="contact-method"><i class="far fa-envelope"></i> kenwix@mail.ru</div>
+            <div class="contact-method"><i class="fas fa-map-marker-alt"></i> Омск, РФ</div>
+          </div>
+        </div>
+        <div class="contact-form">
+          <input type="text" placeholder="Ваше имя">
+          <input type="email" placeholder="Ваш email">
+          <textarea rows="4" placeholder="Сообщение"></textarea>
+          <button type="submit"><i class="fas fa-paper-plane"></i> Отправить</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      © 2026 keenwiix — your UX/UI designer
+    </footer>
+  </div>
+
+  <script>
+    (function(){
+      "use strict";
+
+      const body = document.body;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = themeToggle.querySelector('i');
+      const heroImg = document.getElementById('heroImg');
+      const aboutImg = document.getElementById('aboutImg');
+
+      // 🌗 ФОТО (лежат в папке с index.html)
+      const darkHero = '3.jpeg';   // можно заменить на другую картинку для тёмной темы
+      const lightHero = '1.jpeg';  // или другую для светлой
+      const darkAbout = '4.jpeg';
+      const lightAbout = '2.jpeg';
+
+      function setTheme(isLight) {
+        if (isLight) {
+          body.classList.add('light-theme');
+          themeIcon.classList.remove('fa-moon');
+          themeIcon.classList.add('fa-sun');
+          heroImg.src = lightHero;
+          aboutImg.src = lightAbout;
+          localStorage.setItem('bio-theme', 'light');
+        } else {
+          body.classList.remove('light-theme');
+          themeIcon.classList.remove('fa-sun');
+          themeIcon.classList.add('fa-moon');
+          heroImg.src = darkHero;
+          aboutImg.src = darkAbout;
+          localStorage.setItem('bio-theme', 'dark');
+        }
+      }
+
+      const savedTheme = localStorage.getItem('bio-theme');
+      setTheme(savedTheme === 'light');
+
+      themeToggle.addEventListener('click', () => {
+        setTheme(!body.classList.contains('light-theme'));
+      });
+
+      // Анимация появления при скролле
+      const animatedElements = document.querySelectorAll('.section-animate');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+      animatedElements.forEach(el => observer.observe(el));
+      window.addEventListener('load', () => {
+        document.querySelector('.hero').classList.add('visible');
+      });
+
+      // Плавный скролл
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', (e) => {
+          const href = link.getAttribute('href');
+          if (href && href !== '#') {
+            e.preventDefault();
+            const target = document.querySelector(href);
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      });
+
+      // Форма обратной связи (демо)
+      document.querySelector('.contact-form button').addEventListener('click', (e) => {
+        e.preventDefault();
+        alert('Спасибо! Я свяжусь с тобой в ближайшее время.');
+      });
+
+      // Двойной клик по лого переключает тему
+      document.querySelector('.logo').addEventListener('dblclick', () => {
+        setTheme(!body.classList.contains('light-theme'));
+      });
+
+    })();
+  </script>
+</body>
+</html>
